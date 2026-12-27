@@ -13,11 +13,11 @@
     .app { width:100%; height:100dvh; min-height:0; max-height:100dvh; overflow:hidden; display:flex; flex-direction:column; align-items:center; }
     body { overscroll-behavior:none; overflow:hidden; }
     @media (min-width:600px) { body { overflow:hidden; } }
-    .topbar { width:min(100%,520px); height:48px; display:flex; align-items:center; justify-content:space-between; padding:7px 14px; flex-shrink:0; }
-    .brand { font-weight:900; font-size:19px; letter-spacing:-1px; }
+    .topbar { width:min(100%,520px); height:48px; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 10px 7px 50px; flex-shrink:0; }
+    .brand { font-weight:900; font-size:19px; letter-spacing:-1px; flex-shrink:0; white-space:nowrap; }
     .brand span { color:#000; background:var(--orange); border-radius:6px; padding:1px 6px; }
-    .top-actions { display:flex; gap:8px; }
-    .top-btn { display:inline-flex; align-items:center; gap:6px; color:#fff; background:#27272a; border:0; border-radius:999px; padding:8px 12px; font-size:11px; cursor:pointer; }
+    .top-actions { display:flex; gap:6px; flex-shrink:0; }
+    .top-btn { display:inline-flex; align-items:center; gap:6px; color:#fff; background:#27272a; border:0; border-radius:999px; padding:8px 11px; font-size:11px; cursor:pointer; white-space:nowrap; }
     .top-btn.upload { background:var(--orange); color:#111; font-weight:800; }
     /* ---- Onglets « Pour toi / Abonnements » (comme TikTok) ---- */
     .tabs { width:min(100%,520px); height:36px; flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:24px; position:relative; z-index:2; }
@@ -160,6 +160,7 @@
 
     @media(max-width:450px){ .admin-stats{grid-template-columns:1fr 1fr 1fr}.admin-stat strong{font-size:18px}.admin-page{padding:12px} }
     @media (max-width:599px) { .topbar { padding-left:50px; } } /* laisse la place au bouton admin en haut à gauche */
+    @media (max-width:380px) { .brand { font-size:16px; } .top-btn { padding:7px 8px; font-size:10px; gap:4px; } .top-actions { gap:5px; } }
     @media (min-width:600px) { .feed { border-left:8px solid #18181b; border-right:8px solid #18181b; border-radius:28px 28px 0 0; } }
   </style>
 </head>
@@ -179,7 +180,6 @@
     <div class="brand">beubeu<span>land</span></div>
     <div class="top-actions">
       <button class="top-btn" id="modelsBtn" type="button"><i class="fa-solid fa-star"></i> Modèles</button>
-      <button class="top-btn" id="forumBtn" type="button" style="display:none"><i class="fa-solid fa-comments"></i> Forum</button>
       <button class="top-btn" id="telegramBtn"><i class="fa-brands fa-telegram"></i> Telegram</button>
     </div>
   </header>
@@ -242,20 +242,8 @@
       <button class="admin-tab" data-admin-tab="videos">Vidéos</button>
       <button class="admin-tab" data-admin-tab="users">Utilisateurs</button>
       <button class="admin-tab" data-admin-tab="warnings">Avertissements</button>
-      <button class="admin-tab" data-admin-tab="messages">Messages</button>
     </div>
     <div class="admin-card" id="adminContent"></div>
-  </div>
-</div>
-
-<div class="modal" id="forumModal" role="dialog" aria-modal="true">
-  <div class="modal-box" style="max-width:520px;max-height:88vh;display:flex;flex-direction:column">
-    <div class="modal-head"><h2><i class="fa-solid fa-comments" style="color:#f97316"></i> Forum Premium</h2><button class="x" id="closeForum"><i class="fa-solid fa-xmark"></i></button></div>
-    <label for="forumCity">Ville</label>
-    <select id="forumCity" style="width:100%;padding:12px;border:1px solid #3f3f46;border-radius:11px;background:#0f0f11;color:#fff"><option>Bruxelles</option><option>Liège</option><option>Charleroi</option><option>Namur</option><option>Gand</option><option>Anvers</option><option>Bruges</option></select>
-    <div id="forumMessages" style="flex:1;min-height:180px;overflow:auto;margin:12px 0;border:1px solid #27272a;border-radius:12px;padding:10px;background:#0f0f11"><div class="admin-empty">Connexion au forum…</div></div>
-    <div style="display:flex;gap:8px"><input id="forumInput" type="text" placeholder="Écrire un message…" style="flex:1"><button class="orange-btn" id="sendForum" style="width:auto"><i class="fa-solid fa-paper-plane"></i></button></div>
-    <p class="hint">Ne partage jamais ton adresse ou ta position exacte. Signale tout contenu problématique.</p>
   </div>
 </div>
 
@@ -269,7 +257,6 @@
       <li><i class="fa-solid fa-check"></i> Fin du flou et des cadenas</li>
       <li><i class="fa-solid fa-check"></i> Lecture complète sans limite de 2 vidéos</li>
       <li><i class="fa-solid fa-check"></i> Accès aux contenus réservés aux membres</li>
-      <li><i class="fa-solid fa-check"></i> Forum Premium par ville en temps réel</li>
     </ul>
     <!-- Remplace cette URL par ton lien Stripe Checkout -->
     <button class="orange-btn" id="subscribeBtn" type="button"><i class="fa-solid fa-credit-card"></i> S'abonner maintenant</button>
@@ -329,17 +316,10 @@
   const paywall = document.getElementById('paywall');
   let allVideos = [];
   let activeTab = 'foryou'; // fil actif
-  let forumUnsubscribe = null;
-  let adminMessagesUnsubscribe = null;
-  const forumBtn = document.getElementById('forumBtn');
-  const forumModal = document.getElementById('forumModal');
-  const forumMessages = document.getElementById('forumMessages');
   function isPremium(){ return true; } // Toutes les fonctionnalités sont gratuites
-  function updateForumAccess(){ forumBtn.style.display = isPremium() ? 'inline-flex' : 'none'; }
   function setPremiumMode(enabled){
     if(enabled) localStorage.setItem('beubeuland_premium','true');
     else localStorage.removeItem('beubeuland_premium');
-    updateForumAccess();
     if(allVideos.length) renderVideos(allVideos);
     refreshPremiumButton();
   }
@@ -350,26 +330,6 @@
     button.style.color=isPremium() ? '#fca5a5' : '#fff';
     button.style.background=isPremium() ? '#7f1d1d' : '#27272a';
   }
-  function openForum(){
-    forumModal.classList.add('show');
-    subscribeForum();
-  }
-  function subscribeForum(){
-    if(forumUnsubscribe) forumUnsubscribe();
-    const city=document.getElementById('forumCity').value;
-    forumUnsubscribe=firebaseDb.collection('forumMessages').where('city','==',city).limit(100).onSnapshot(snapshot=>{
-      forumMessages.innerHTML='';
-      if(snapshot.empty){forumMessages.innerHTML='<div class="admin-empty">Aucun message dans cette ville.</div>';return;}
-      snapshot.forEach(doc=>{const m=doc.data(); if(m.deleted)return; const row=document.createElement('div'); row.style.cssText='padding:9px 4px;border-bottom:1px solid #27272a'; row.innerHTML='<div style="font-size:10px;color:#fb923c">'+safe(m.city)+' · '+(m.createdAt?.toDate?m.createdAt.toDate().toLocaleString('fr-FR'):'')+'</div><div style="font-size:13px;color:#e4e4e7;margin-top:3px">'+safe(m.text)+'</div>'; forumMessages.appendChild(row);});
-      forumMessages.scrollTop=forumMessages.scrollHeight;
-    }, err=>{console.error(err);forumMessages.innerHTML='<div class="admin-empty">Configure les règles Firestore pour utiliser le forum.</div>';});
-  }
-  function sendForumMessage(){
-    const input=document.getElementById('forumInput'), text=input.value.trim();
-    if(!text || !firebaseUser || !isPremium()) return;
-    firebaseDb.collection('forumMessages').add({text,city:document.getElementById('forumCity').value,userId:firebaseUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp(),deleted:false}).then(()=>input.value='').catch(console.error);
-  }
-  updateForumAccess();
   // ===== Onglets « Pour toi / Abonnements » (comme TikTok) =====
   function setFeedTab(tab){
     activeTab = tab;
@@ -702,12 +662,7 @@
   document.getElementById('modelsBtn').onclick=()=>{modelsPage.classList.add('show');};
   document.getElementById('closeModels').onclick=()=>{modelsPage.classList.remove('show');};
   modelsFrame.addEventListener('error',()=>{modelsFrame.style.display='none';modelsFallback.style.display='block';});
-  document.getElementById('telegramBtn').onclick = () => window.open('https://t.me/access135','_blank','noopener');
-  forumBtn.onclick=openForum;
-  document.getElementById('closeForum').onclick=()=>{forumModal.classList.remove('show');if(forumUnsubscribe){forumUnsubscribe();forumUnsubscribe=null;}};
-  document.getElementById('forumCity').onchange=()=>{if(forumModal.classList.contains('show'))subscribeForum();};
-  document.getElementById('sendForum').onclick=sendForumMessage;
-  document.getElementById('forumInput').onkeydown=e=>{if(e.key==='Enter')sendForumMessage();};
+  document.getElementById('telegramBtn').onclick = () => window.open('https://t.me/inesspam','_blank','noopener');
   const modal = document.getElementById('uploadModal');
   document.getElementById('closeUpload').onclick = () => modal.classList.remove('show');
   modal.onclick = e => { if(e.target === modal) modal.classList.remove('show'); };
@@ -980,12 +935,6 @@
       const rows=warnings.map(w=>`<div class="admin-row"><div><div class="admin-row-title">${safe(w.message)}</div><div class="admin-row-sub">${safe(w.date)}</div></div></div>`).join('');
       adminContent.innerHTML=`<div class="admin-card-title"><i class="fa-solid fa-triangle-exclamation" style="color:#f97316"></i> Avertissements</div><div class="admin-list">${rows||'<div class="admin-empty">Aucun avertissement</div>'}</div>`;
     }
-    if(tab==='messages'){
-      adminContent.innerHTML='<div class="admin-card-title"><i class="fa-solid fa-comments" style="color:#f97316"></i> Modération des messages</div><div style="padding:14px"><p class="hint" style="margin:0 0 12px">Les messages Firebase apparaissent ici en temps réel. Tu peux les supprimer de façon modératrice.</p><select id="adminCity" style="width:100%;padding:11px;border:1px solid #3f3f46;border-radius:10px;background:#0f0f11;color:#fff"><option>Bruxelles</option><option>Liège</option><option>Charleroi</option><option>Namur</option><option>Gand</option><option>Anvers</option><option>Bruges</option></select></div><div class="admin-list" id="adminMessagesList"><div class="admin-empty">Chargement…</div></div>';
-      const adminCity=document.getElementById('adminCity');
-      const renderAdminMessages=(city)=>{ if(adminMessagesUnsubscribe)adminMessagesUnsubscribe(); adminMessagesUnsubscribe=firebaseDb.collection('forumMessages').where('city','==',city).limit(100).onSnapshot(snapshot=>{const list=document.getElementById('adminMessagesList');if(!list)return;list.innerHTML='';if(snapshot.empty){list.innerHTML='<div class="admin-empty">Aucun message.</div>';return;}snapshot.forEach(doc=>{const m=doc.data();const row=document.createElement('div');row.className='admin-row';row.innerHTML='<div style="min-width:0"><div class="admin-row-title">'+safe(m.text)+'</div><div class="admin-row-sub">'+safe(m.city)+' · '+safe(m.userId||'')+'</div></div><button class="admin-mini" data-delete-message="'+doc.id+'"><i class="fa-solid fa-trash"></i> Supprimer</button>';row.querySelector('button').onclick=()=>firebaseDb.collection('forumMessages').doc(doc.id).update({deleted:true,moderatedAt:firebase.firestore.FieldValue.serverTimestamp()});list.appendChild(row);});},err=>{const list=document.getElementById('adminMessagesList');if(list)list.innerHTML='<div class="admin-empty">Erreur Firestore : vérifie les règles.</div>';console.error(err);});};
-      adminCity.onchange=()=>renderAdminMessages(adminCity.value); renderAdminMessages(adminCity.value);
-    }
     const upload=adminContent.querySelector('#adminOpenUpload'); if(upload) upload.onclick=()=>modal.classList.add('show');
     const premiumToggle=adminContent.querySelector('#adminPremiumToggle'); if(premiumToggle) { premiumToggle.onclick=()=>setPremiumMode(!isPremium()); refreshPremiumButton(); }
   }
@@ -1031,7 +980,6 @@
       if(!response.ok || !data.customToken) throw new Error(data.error||'Paiement non confirmé');
       await firebaseAuth.signInWithCustomToken(data.customToken);
       localStorage.setItem('beubeuland_premium','true');
-      updateForumAccess();
       if(allVideos.length) renderVideos(allVideos);
       history.replaceState({},document.title,location.pathname);
       alert('Paiement confirmé : le mode Premium est activé.');
