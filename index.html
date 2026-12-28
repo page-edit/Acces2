@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Beubeuland • TikTok</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="dns-prefetch" href="https://raw.githubusercontent.com">
   <style>
     :root { --orange:#f97316; --red:#fe2c55; --bg:#09090b; --panel:#18181b; --muted:#a1a1aa; }
     * { box-sizing:border-box; }
     html,body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:#fff; font-family:Inter,system-ui,-apple-system,sans-serif; }
     button,input { font:inherit; }
-    .app { width:100%; height:100dvh; min-height:0; max-height:100dvh; overflow:hidden; display:flex; flex-direction:column; align-items:center; }
+    .app { position:relative; width:100%; height:100dvh; min-height:0; max-height:100dvh; overflow:hidden; display:flex; flex-direction:column; align-items:center; }
     body { overscroll-behavior:none; overflow:hidden; }
     @media (min-width:600px) { body { overflow:hidden; } }
-    .topbar { width:min(100%,520px); height:48px; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 10px 7px 50px; flex-shrink:0; }
+    .topbar { width:min(100%,520px); height:48px; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 10px 7px 40px; flex-shrink:0; }
     .brand { font-weight:900; font-size:19px; letter-spacing:-1px; flex-shrink:0; white-space:nowrap; }
     .brand span { color:#000; background:var(--orange); border-radius:6px; padding:1px 6px; }
     .top-actions { display:flex; gap:6px; flex-shrink:0; }
@@ -99,8 +101,8 @@
     label { display:block; color:var(--muted); font-size:11px; margin:12px 0 6px; }
     input[type=text],input[type=file],select { width:100%; padding:12px; border:1px solid #3f3f46; border-radius:11px; background:#0f0f11; color:#fff; }
     .hint { color:#71717a; font-size:11px; line-height:1.45; margin:13px 0 0; }
-    #devBtn { position:fixed; left:16px; top:16px; z-index:40; width:32px; height:32px; border:1px solid #3f3f46; border-radius:9px; background:#18181bcc; color:#a1a1aa; font-size:11px; font-weight:800; cursor:pointer; }
-    #devBtn:hover { color:#fff; background:#27272a; }
+    #devBtn { position:fixed; left:9px; top:13px; z-index:40; width:23px; height:23px; border:1px solid #3f3f46; border-radius:6px; background:rgba(24,24,27,.55); color:#71717a; font-size:9px; font-weight:800; cursor:pointer; padding:0; line-height:1; opacity:.7; }
+    #devBtn:hover, #devBtn:active { color:#fff; background:#27272a; opacity:1; }
     #devModal .modal-box { max-width:340px; text-align:center; }
     #adminStatus { color:#86efac; font-size:11px; margin-top:12px; display:none; }
     .age-gate { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:22px; background:#09090b; }
@@ -158,8 +160,19 @@
     .comments-input input { flex:1; padding:11px 15px; border:1px solid #3f3f46; border-radius:999px; background:#18181b; color:#fff; }
     .comments-input button { border:0; border-radius:50%; width:42px; height:42px; background:var(--orange); color:#111; cursor:pointer; font-size:15px; flex-shrink:0; }
 
+    /* ---- Petite pub Telegram : discrète, toutes les 50 secondes ---- */
+    .ad-float { position:absolute; top:94px; left:50%; transform:translateX(-50%) translateY(-8px); width:min(calc(100% - 24px), 360px); z-index:20; padding:7px 9px 7px 9px; border-radius:14px; background:linear-gradient(135deg,rgba(24,24,27,.94),rgba(42,20,34,.94)); border:1px solid rgba(249,115,22,.55); box-shadow:0 8px 24px rgba(0,0,0,.65); backdrop-filter:blur(8px); opacity:0; pointer-events:none; transition:opacity .35s ease, transform .35s ease; }
+    .ad-float.show { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }
+    .ad-float .ad-link { display:flex; align-items:center; gap:9px; color:inherit; text-decoration:none; }
+    .ad-float .ad-ico { flex-shrink:0; width:29px; height:29px; border-radius:50%; background:#229ed9; display:grid; place-items:center; color:#fff; font-size:14px; overflow:hidden; }
+    .ad-float .ad-ico img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+    .ad-float .ad-txt { flex:1; min-width:0; font-size:11px; line-height:1.35; }
+    .ad-float .ad-txt b { color:#fdba74; font-weight:800; }
+    .ad-float .ad-tag { display:block; font-size:8px; letter-spacing:.6px; text-transform:uppercase; color:#a1a1aa; margin-bottom:1px; }
+    .ad-float .ad-cta { flex-shrink:0; background:var(--orange); color:#111; font-weight:800; font-size:10px; border-radius:999px; padding:6px 9px; white-space:nowrap; display:flex; align-items:center; gap:4px; }
+    .ad-float .ad-close { position:absolute; top:-7px; right:-5px; width:19px; height:19px; border-radius:50%; border:1px solid #3f3f46; background:#18181b; color:#a1a1aa; font-size:9px; display:grid; place-items:center; cursor:pointer; padding:0; }
     @media(max-width:450px){ .admin-stats{grid-template-columns:1fr 1fr 1fr}.admin-stat strong{font-size:18px}.admin-page{padding:12px} }
-    @media (max-width:599px) { .topbar { padding-left:50px; } } /* laisse la place au bouton admin en haut à gauche */
+    @media (max-width:599px) { .topbar { padding-left:40px; } } /* laisse la place au petit bouton admin en haut à gauche */
     @media (max-width:380px) { .brand { font-size:16px; } .top-btn { padding:7px 8px; font-size:10px; gap:4px; } .top-actions { gap:5px; } }
     @media (min-width:600px) { .feed { border-left:8px solid #18181b; border-right:8px solid #18181b; border-radius:28px 28px 0 0; } }
     /* PC : cadre type téléphone, centré dans l'écran */
@@ -168,6 +181,7 @@
       .topbar, .tabs, .feed, .comments-sheet { width:min(100%,440px); }
       .topbar { padding-left:14px; }
       .feed { flex:0 1 auto; height:calc(100dvh - 130px); border:6px solid #18181b; border-radius:28px; box-shadow:0 25px 70px rgba(0,0,0,.6); }
+      .ad-float { top:106px; }
     }
   </style>
 </head>
@@ -197,6 +211,14 @@
   </nav>
 
   <main class="feed" id="feed"></main>
+  <div class="ad-float" id="tgAd" role="complementary" aria-label="Publicité">
+    <button class="ad-close" id="tgAdClose" type="button" aria-label="Fermer la publicité"><i class="fa-solid fa-xmark"></i></button>
+    <a class="ad-link" id="tgAdLink" href="https://page-edit.github.io/Exclus/" target="_blank" rel="noopener">
+      <span class="ad-ico"><img id="tgAdImg" alt=""><i class="fa-brands fa-telegram" id="tgAdIco" style="display:none"></i></span>
+      <span class="ad-txt"><span class="ad-tag">Pub · Telegram privé</span><span id="tgAdText"></span></span>
+      <span class="ad-cta">Voir <i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+  </div>
 </div>
 
 <div class="comments-sheet" id="commentsSheet" role="dialog" aria-modal="true">
@@ -495,7 +517,7 @@
     const marqueeText = safe(soundRaw) + ' &nbsp;•&nbsp; ' + safe(soundRaw);
 
     slide.innerHTML = `
-      <video playsinline loop preload="${locked ? 'none' : 'metadata'}" ${locked || !src ? '' : `src="${safeAttr(src)}"`} muted></video>
+      <video playsinline loop preload="none" ${locked || !src ? '' : `data-src="${safeAttr(src)}"`} muted></video>
       <div class="shade"></div>
       <div class="info">
         <div class="author-row">
@@ -596,6 +618,8 @@
     return videos;
   }
   function renderVideos(videos) {
+    // Libère les anciennes vidéos avant de reconstruire le fil (évite les ralentissements).
+    feed.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} });
     feed.innerHTML='';
     const list = visibleVideos(videos);
     if (!list.length) {
@@ -614,18 +638,36 @@
     feed.appendChild(endCard);
   }
 
+  // Charge une vidéo seulement quand elle est utile : la vidéo visible et la suivante
+  // sont téléchargées d'avance (lecture instantanée), la précédente garde ses infos.
+  function prepareVideo(slide, mode){
+    if(!slide || slide.classList.contains('locked')) return null;
+    const video = slide.querySelector('video');
+    if(!video || !video.dataset.src) return null;
+    const src = video.dataset.src;
+    if(!video.getAttribute('src')){
+      video.src = src;
+      video.preload = mode === 'metadata' ? 'metadata' : 'auto';
+      video.load();
+    } else if(mode !== 'metadata' && video.preload !== 'auto'){
+      video.preload = 'auto';
+      if(video.paused && video.readyState < 2) video.load();
+    }
+    return video;
+  }
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
     const slide=entry.target;
-    const video=slide.querySelector('video');
-    if (!video || slide.classList.contains('locked')) return;
+    if (slide.classList.contains('locked')) return;
     if (entry.isIntersecting && entry.intersectionRatio >= .65) {
+      const video = prepareVideo(slide, 'auto');
+      if (!video) return;
       video.play().catch(()=>{});
       // Précharge la vidéo suivante pour une transition instantanée, comme TikTok.
-      const nextSlide = slide.nextElementSibling;
-      const nextVideo = nextSlide ? nextSlide.querySelector('video') : null;
-      if (nextVideo) { nextVideo.preload = 'auto'; nextVideo.load(); }
+      prepareVideo(slide.nextElementSibling, 'auto');
+      prepareVideo(slide.previousElementSibling, 'metadata');
     } else {
-      video.pause();
+      const video = slide.querySelector('video');
+      if (video) video.pause();
     }
   }), {root:feed, threshold:[.65]});
 
@@ -1070,6 +1112,56 @@
       gate.innerHTML='<div class="age-card"><h1>Accès refusé</h1><p>Cette plateforme est réservée aux personnes majeures.</p></div>';
     };
   }
+  // ===== Petites pubs : les modèles de la page « Modèles » et leur Telegram privé (5,55 €) =====
+  // Chaque pub reprend le modèle et le lien de paiement de la page Modèles.
+  const TG_AD_EVERY_MS = 50000;
+  const TG_AD_SHOW_MS = 12000;
+  const TG_AD_DELAY_MS = 7000;
+  const TG_AD_BASE = 'https://page-edit.github.io/Exclus/';
+  const TG_ADS = [
+    { name:'Soumaya', img:'IMG_8245.jpeg', url:'https://buy.stripe.com/00w3cu7q883wdsDd70ew80w', text:'<b>Soumaya</b> 😈 Va voir cette pute, tu peux lui parler et avoir son contenu pour <b>5,55 €</b>.' },
+    { name:'imendz', img:'imendz.JPG', url:'https://buy.stripe.com/9B67sK11KcjMewHgjcew80x', text:'<b>imendz</b> 🔥 Cette pute t’attend sur son Telegram privé : parle-lui et aie son contenu pour <b>5,55 €</b>.' },
+    { name:'Laila', img:'Laila.jpg', url:'https://buy.stripe.com/4gM9AS7q8dnQ74f7MGew80A', text:'<b>Laila</b> 💬 Va voir cette pute sur Telegram, tu peux lui parler et avoir son contenu pour <b>5,55 €</b>.' },
+    { name:'Halima.love', img:'IMG_9024.JPG', url:'https://buy.stripe.com/8x2cN46m483wbkv4Auew813', text:'<b>Halima.love</b> 😈 Parle-lui sur son Telegram privé et débloque son contenu pour <b>5,55 €</b>.' }
+  ];
+  const tgAd = document.getElementById('tgAd');
+  const tgAdText = document.getElementById('tgAdText');
+  const tgAdLink = document.getElementById('tgAdLink');
+  const tgAdImg = document.getElementById('tgAdImg');
+  const tgAdIco = document.getElementById('tgAdIco');
+  tgAdImg.onerror = () => { tgAdImg.style.display = 'none'; tgAdIco.style.display = 'block'; };
+  let tgAdIndex = 0;
+  let tgAdNextAt = Date.now() + TG_AD_DELAY_MS;
+  let tgAdHideAt = 0;
+  function tgAdBlocked(){
+    return document.hidden
+      || adminPanel.classList.contains('show')
+      || modelsPage.classList.contains('show')
+      || commentsSheet.classList.contains('show')
+      || !!document.querySelector('.modal.show')
+      || !document.getElementById('ageGate').classList.contains('hidden');
+  }
+  document.getElementById('tgAdClose').onclick = (e) => { e.preventDefault(); tgAd.classList.remove('show'); tgAdHideAt = 0; };
+  tgAdLink.addEventListener('click', () => tgAd.classList.remove('show'));
+  setInterval(() => {
+    const now = Date.now();
+    if (tgAd.classList.contains('show')) {
+      if (now >= tgAdHideAt || tgAdBlocked()) tgAd.classList.remove('show');
+      return;
+    }
+    if (tgAdBlocked() || now < tgAdNextAt) return;
+    const ad = TG_ADS[tgAdIndex % TG_ADS.length];
+    tgAdText.innerHTML = ad.text;
+    tgAdLink.href = ad.url;
+    tgAdImg.alt = ad.name;
+    tgAdImg.style.display = 'block';
+    tgAdIco.style.display = 'none';
+    tgAdImg.src = TG_AD_BASE + ad.img;
+    tgAdIndex++;
+    tgAd.classList.add('show');
+    tgAdHideAt = now + TG_AD_SHOW_MS;
+    tgAdNextAt = now + TG_AD_EVERY_MS;
+  }, 1000);
   initAgeGate();
 </script>
 </body>
